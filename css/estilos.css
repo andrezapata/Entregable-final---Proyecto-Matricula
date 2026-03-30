@@ -1,0 +1,98 @@
+/*VARIABLES CSS - PALETA DE COLORES*/
+/*SELECTOR PADRE */
+:root{
+    --colorPrimario:#F5A127;
+    --colorSecundario:#324FF5;
+    --colorTerciario:#22ABF5;
+    --colorSombras:#000000;
+    --colorTitulos:#BB8E11;
+    --colorParrafos:#000000;
+    --colorFondo:#FFFFFF;
+    --colorBordes:#007FF5;
+    --zIndexNormal: 1;
+    --zIndexToolTip: 10;
+    --zIndexFixed: 100;
+    --zIndexModal: 1000;
+    --zIndexPopUp: 10000;
+}
+
+/*SELECTOR UNIVERSAL */
+*{
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+
+}
+
+.titulo{
+    color: #BB8E11;
+}
+
+/* 1. Centrar todo en la pantalla */
+body {
+    background-color: #f0f2f5;
+    display: flex;
+    justify-content: center; 
+    align-items: center;     
+    min-height: 100vh;       
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* 2. El contenedor (más chico y ordenado) */
+.container {
+    background-color: #ffffff;
+    width: 90%;             
+    max-width: 400px;       
+    padding: 30px;          
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+/* 3. Inputs estéticos */
+.formulario input {
+    width: 50%;            
+    padding: 12px;
+    margin-bottom: 15px;    
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    box-sizing: border-box; 
+    font-size: 14px;
+}
+
+/* 4. El botón azul */
+.btn-main {
+    width: 50%;
+    padding: 12px;
+    background-color: #BB8E11;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-main:hover {
+    background-color: #BB8E11;
+}
+
+/* 5. El botón de alternar (Ya tengo cuenta) */
+.btn-toggle {
+    background: none;
+    border: none;
+    color: #3498db;
+    margin-top: 15px;
+    cursor: pointer;
+    text-decoration: underline;
+    font-size: 13px;
+}
+
+/* Sección de saludo oculta o abajo */
+.saludo-section {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}

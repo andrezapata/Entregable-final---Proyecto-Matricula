@@ -1,0 +1,81 @@
+/* 1. Centrado total de la interfaz */
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh; 
+    margin: 0;
+    background-color: #f4f7f6; 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* 2. El Contenedor (Estilo "Login Chico") */
+.container {
+    background-color: #ffffff;
+    width: 85%;             
+    max-width: 380px;       
+    padding: 40px 30px;     
+    border-radius: 15px;    
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); 
+    text-align: center;
+}
+
+
+.titulo {
+    color: #b8860b;         
+    margin-bottom: 30px;
+    font-size: 1.8rem;
+    font-weight: bold;
+}
+
+/* 4. Estilo de los Inputs */
+.formulario input {
+    width: 100%;            
+    padding: 12px 15px;
+    margin-bottom: 20px;    
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 1rem;
+    box-sizing: border-box; 
+    outline: none;
+    transition: border-color 0.3s ease;
+}
+
+.formulario input:focus {
+    border-color: #b8860b;  
+}
+
+/* 5. Botón Principal Dorado */
+.btn-main {
+    width: 100%;
+    padding: 14px;
+    background-color: #b8860b; 
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.2s;
+}
+
+.btn-main:hover {
+    background-color: #946d09; 
+    transform: translateY(-2px); 
+}
+
+/* 6. Enlace azulito subrayado */
+.text-center {
+    margin-top: 25px;
+}
+
+.btn-toggle {
+    color: #007bff;         
+    text-decoration: underline;
+    font-size: 0.9rem;
+    transition: color 0.2s;
+}
+
+.btn-toggle:hover {
+    color: #0056b3;         
+}
