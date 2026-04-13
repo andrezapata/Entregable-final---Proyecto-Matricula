@@ -1,81 +1,80 @@
-/* 1. Centrado total de la interfaz */
-body {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh; 
+/*VARIABLES CSS - PALETA DE COLORES*/
+/*SELECTOR PADRE */
+:root{
+    --colorPrimario:#F5A127;
+    --colorSecundario:#324FF5;
+    --colorTerciario:#22ABF5;
+    --colorSombras:#000000;
+    --colorTitulos:#BB8E11;
+    --colorParrafos:#000000;
+    --colorFondo:#FFFFFF;
+    --colorBordes:#007FF5;
+    --zIndexNormal: 1;
+    --zIndexToolTip: 10;
+    --zIndexFixed: 100;
+    --zIndexModal: 1000;
+    --zIndexPopUp: 10000;
+}
+
+/*SELECTOR UNIVERSAL */
+*{
+    padding: 0;
     margin: 0;
-    background-color: #f4f7f6; 
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    box-sizing: border-box;
+    /* AGREGADO: Aplicamos Poppins globalmente */
+    font-family: 'Poppins', sans-serif;
 }
 
-/* 2. El Contenedor (Estilo "Login Chico") */
-.container {
-    background-color: #ffffff;
-    width: 85%;             
-    max-width: 380px;       
-    padding: 40px 30px;     
-    border-radius: 15px;    
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); 
-    text-align: center;
+/* 1. Centrar todo en la pantalla */
+body {
+    /* Agregamos los dos puntos para salir de la carpeta css */
+    background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), 
+                      url('../img/matricula.png');
+    background-size: cover; 
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    display: flex;
+    justify-content: center; 
+    align-items: center;     
+    height: 100vh;       
+    margin: 0;
 }
 
-
-.titulo {
-    color: #b8860b;         
-    margin-bottom: 30px;
-    font-size: 1.8rem;
-    font-weight: bold;
+.login-card{
+    background-color: rgb(185, 185, 0);
+    padding: 2em ;
+    border-radius: 1em;   
+    box-shadow: 0 0 6px var(--colorSombras);
+    max-width: 600px;
 }
 
-/* 4. Estilo de los Inputs */
-.formulario input {
-    width: 100%;            
-    padding: 12px 15px;
-    margin-bottom: 20px;    
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    font-size: 1rem;
-    box-sizing: border-box; 
-    outline: none;
-    transition: border-color 0.3s ease;
-}
-
-.formulario input:focus {
-    border-color: #b8860b;  
-}
-
-/* 5. Botón Principal Dorado */
-.btn-main {
+input{
     width: 100%;
-    padding: 14px;
-    background-color: #b8860b; 
-    color: white;
+    padding: .8em;
+    margin-bottom: 1em;
+    border-radius: .5em;
+    font-size: 1em;
     border: none;
-    border-radius: 8px;
-    font-size: 1.1rem;
-    font-weight: bold;
+    /* AGREGADO: Asegurar fuente en inputs */
+    font-family: 'Poppins', sans-serif;
+}
+
+.boton{
+    width: 100%;
+    padding: .7em;
+    background-color: var(--colorPrimario);
+    font-size: 1em;
+    font-family: 'Poppins', sans-serif; /* Ya lo tenías, corregí el nombre */
+    font-weight: 400;
+    border: none;
+    color: white;
+    /* Corregido: el tiempo de transición era '3es', lo cambié a '0.3s' */
+    transition: background-color 0.3s ease-in-out;
     cursor: pointer;
-    transition: background 0.3s ease, transform 0.2s;
 }
 
-.btn-main:hover {
-    background-color: #946d09; 
-    transform: translateY(-2px); 
-}
-
-/* 6. Enlace azulito subrayado */
-.text-center {
-    margin-top: 25px;
-}
-
-.btn-toggle {
-    color: #007bff;         
-    text-decoration: underline;
-    font-size: 0.9rem;
-    transition: color 0.2s;
-}
-
-.btn-toggle:hover {
-    color: #0056b3;         
+.boton:hover{
+    background-color: var(--colorSecundario);
+    transition: background-color 0.3s ease-in-out;
 }
