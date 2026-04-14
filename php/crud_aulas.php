@@ -7,7 +7,7 @@ $host = 'localhost';
 $db   = 'MATRICULA';
 $user = 'root';
 $pass = '';
-$port = '3307'; // Puerto que indicaste en tus capturas
+$port = '3306'; // Puerto que indicaste en tus capturas
 $charset = 'utf8mb4';
 
 $dsn = "mysql:host=$host;dbname=$db;charset=$charset;port=$port";

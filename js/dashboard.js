@@ -37,52 +37,57 @@ $(document).ready(function () {
     /* ========================================================
        2. CARGAR ALUMNOS
     ======================================================== */
-    function cargarAlumnos() {
-        $.ajax({
-            url: "php/crud_alumnos.php",
-            type: "POST",
-            dataType: "json",
-            data: { opcion: 4 },
-            success: function (data) {
-                let tbody = $('#tablaAlumnos');
-                tbody.empty();
+   function cargarAlumnos() {
+    $.ajax({
+        url: "php/crud_alumnos.php",
+        type: "POST",
+        dataType: "json",
+        data: { opcion: 4 },
+        success: function (data) {
+            let tbody = $('#tablaAlumnos');
+            tbody.empty();
 
-                if (!data || data.length === 0) {
-                    tbody.append(`<tr><td colspan="7">No hay registros</td></tr>`);
-                    return;
-                }
+            if (!data || data.length === 0) {
+                tbody.append(`<tr><td colspan="14">No hay registros</td></tr>`);
+                return;
+            }
 
-                $.each(data, function (index, alumno) {
-                    let estadoRaw = alumno.ESTADO || 'En Proceso';
-                    let estado = estadoRaw.trim();
-                    let claseColor = '';
+            $.each(data, function (index, alumno) {
+                let estado = (alumno.ESTADO || 'En Proceso').trim();
+                let claseColor = '';
+                if (estado === 'Activo') claseColor = 'bg-success';
+                else if (estado === 'Inactivo') claseColor = 'bg-danger';
+                else if (estado === 'En Proceso') claseColor = 'bg-warning';
+                else claseColor = 'bg-secondary';
 
-                    if (estado === 'Activo') claseColor = 'bg-success';
-                    else if (estado === 'Inactivo') claseColor = 'bg-danger';
-                    else if (estado === 'En Proceso') claseColor = 'bg-warning';
-                    else claseColor = 'bg-secondary';
+                let genero = alumno.GENERO === 'M' ? 'Masculino' : alumno.GENERO === 'F' ? 'Femenino' : alumno.GENERO;
 
-                    let fila = `
-                    <tr data-id="${alumno.ID_ALUMNO}">
-                        <td>${alumno.ID_ALUMNO}</td>
-                        <td>${alumno.DNI_ALUMNO}</td>
-                        <td>${alumno.NOMBRES}</td>
-                        <td>${alumno.APELLIDOS}</td>
-                        <td>${alumno.CORREO || 'Sin correo'}</td>
-                        <td>
-                            <span class="badge ${claseColor}">${estado}</span>
-                        </td>
-                        <td>
-                            <i class="fa-solid fa-pen-to-square edit" style="cursor:pointer; color:#3498db;"></i>
-                            <i class="fa-solid fa-trash delete" style="cursor:pointer; color:#e74c3c; margin-left:10px;"></i>
-                        </td>
-                    </tr>`;
-                    tbody.append(fila);
-                });
-            },
-            error: function () { console.error("Error al cargar alumnos"); }
-        });
-    }
+                let fila = `
+                <tr data-id="${alumno.ID_ALUMNO}">
+                    <td>${alumno.ID_ALUMNO}</td>
+                    <td>${alumno.DNI_ALUMNO}</td>
+                    <td>${alumno.NOMBRES}</td>
+                    <td>${alumno.APELLIDOS}</td>
+                    <td>${alumno.FECHA_NACIMIENTO}</td>
+                    <td>${alumno.EDAD}</td>
+                    <td>${genero}</td>
+                    <td>${alumno.DIRECCION}</td>
+                    <td>${alumno.CELULAR}</td>
+                    <td>${alumno.CORREO || 'Sin correo'}</td>
+                    <td>${alumno.NOMBRE_APODERADO}</td>
+                    <td>${alumno.CELULAR_APODERADO}</td>
+                    <td><span class="badge ${claseColor}">${estado}</span></td>
+                    <td>
+                        <i class="fa-solid fa-pen-to-square edit" style="cursor:pointer; color:#3498db;"></i>
+                        <i class="fa-solid fa-trash delete" style="cursor:pointer; color:#e74c3c; margin-left:10px;"></i>
+                    </td>
+                </tr>`;
+                tbody.append(fila);
+            });
+        },
+        error: function () { console.error("Error al cargar alumnos"); }
+    });
+}
 
     /* ========================================================
        3. CARGAR AULAS
@@ -579,3 +584,164 @@ $(document).on('click', '.edit-curso', function () {
     cargarSelectAulasCurso(idAula);
     $('#modalCurso').fadeIn(200).css('display', 'flex');
 });
+/* ========================================================
+    9. NAVEGACIÓN DEL MENÚ LATERAL (SPA)
+   ======================================================== */
+
+// Variables globales para los gráficos
+let chartGenero = null;
+let chartNiveles = null;
+
+// Evento de navegación
+$(document).on('click', '.sidebar-nav li', function (e) {
+    e.preventDefault();
+    
+    // Gestión de estado activo
+    $('.sidebar-nav li').removeClass('active');
+    $(this).addClass('active');
+
+    let menuTexto = $(this).text().trim();
+
+    // Ocultamos todos los módulos (Usa clases para que sea más limpio)
+    $('.modulo-seccion, #moduloDashboard, #moduloEstudiantes, #moduloAulas, #moduloCursos').hide();
+
+    // Lógica de carga de secciones
+    if (menuTexto === 'Dashboard') {
+        $('#moduloDashboard').fadeIn(300);
+        cargarDatosDashboard();
+    } 
+    else if (menuTexto === 'Estudiantes') {
+        $('#moduloEstudiantes').fadeIn(300);
+        cargarAlumnos();
+    } 
+    else if (menuTexto === 'Aulas') {
+        $('#moduloAulas').fadeIn(300);
+        cargarAulas(); // Asegúrate de tener esta función definida
+    } 
+    else if (menuTexto === 'Cursos') {
+        $('#moduloCursos').fadeIn(300);
+        cargarCursos(); // Asegúrate de tener esta función definida
+    }
+    else {
+        Swal.fire('Módulo en Desarrollo', 'Esta sección estará disponible pronto.', 'info');
+    }
+});
+
+// Dentro de $(document).ready o al final del archivo
+$('#btnVerAulas').on('click', function() {
+    $('.modulo-seccion').hide();
+    $('#moduloAulas').show();
+    cargarAulas(); // <--- Aquí es donde fallaba porque no estaba definida arriba
+});
+
+/* ========================================================
+    10. OBTENER DATOS DEL SERVIDOR PARA DASHBOARD
+   ======================================================== */
+function cargarDatosDashboard() {
+    $.ajax({
+        url: "php/dashboard_datos.php", // Verifica que el nombre del archivo sea correcto
+        type: "POST",
+        dataType: "json",
+        success: function (res) {
+            if (res.exito) {
+                let info = res.datos;
+
+                // 1. Actualizar las tarjetas (KPIs)
+                // Usamos || 0 para evitar que aparezca vacío si la BD no tiene datos
+                $('#totalEstudiantes').text(info.kpis.totalAlumnos || 0);
+                $('#totalAulas').text(info.kpis.totalAulas || 0);
+                $('#totalCursos').text(info.kpis.vacantesDisp || 0); 
+
+                // 2. Gráfico de Género
+                if (info.graficos.genero && info.graficos.genero.length > 0) {
+                    let etiquetasGen = info.graficos.genero.map(item => item.GENERO || 'Desconocido');
+                    let valoresGen = info.graficos.genero.map(item => item.cantidad || 0);
+                    dibujarGraficoGenero(etiquetasGen, valoresGen);
+                }
+
+                // 3. Gráfico de Niveles
+                if (info.graficos.niveles && info.graficos.niveles.length > 0) {
+                    let etiquetasNiv = info.graficos.niveles.map(item => item.NIVEL);
+                    let totalesNiv = info.graficos.niveles.map(item => item.totales);
+                    let dispNiv = info.graficos.niveles.map(item => item.disponibles);
+                    
+                    dibujarGraficoNiveles(etiquetasNiv, totalesNiv, dispNiv);
+                }
+
+            } else {
+                console.error("Error reportado por el servidor: " + res.mensaje);
+            }
+        },
+        error: function (xhr) {
+            console.error("Error crítico: No se pudo conectar con el archivo PHP. Revisa la ruta.");
+        }
+    });
+}
+
+/* ========================================================
+    --- FUNCIONES AUXILIARES PARA DIBUJAR ---
+   ======================================================== */
+
+function dibujarGraficoGenero(etiquetas, datos) {
+    let canvas = document.getElementById('graficoGenero');
+    if (!canvas) return;
+
+    let ctx = canvas.getContext('2d');
+    if (chartGenero) { chartGenero.destroy(); }
+
+    chartGenero = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: etiquetas,
+            datasets: [{
+                data: datos,
+                backgroundColor: ['#3498DB', '#E74C3C', '#F1C40F', '#2ECC71'],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+}
+
+function dibujarGraficoNiveles(etiquetas, totales, disponibles) {
+    // 1. Obtener el elemento canvas por su ID (el que está en tu dashboard2.html)
+    const ctx = document.getElementById('graficoNiveles');
+    
+    // 2. IMPORTANTE: Si el gráfico ya existe, hay que destruirlo para que no de error al recargar
+    if (window.graficoNivelesInstance) {
+        window.graficoNivelesInstance.destroy();
+    }
+
+    // 3. Crear la instancia del gráfico
+    window.graficoNivelesInstance = new Chart(ctx, {
+        type: 'bar', // Tipo de gráfico de barras
+        data: {
+            labels: etiquetas,
+            datasets: [
+                {
+                    label: 'Total Alumnos',
+                    data: totales,
+                    backgroundColor: '#95A5A6', // Gris
+                    borderRadius: 4
+                },
+                {
+                    label: 'Vacantes Disponibles',
+                    data: disponibles,
+                    backgroundColor: '#2ECC71', // Verde
+                    borderRadius: 4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+}

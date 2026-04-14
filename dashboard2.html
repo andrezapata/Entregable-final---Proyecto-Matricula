@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel ABC - Matrícula OnLine</title>
-
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -22,12 +21,12 @@
             <ul>
                 <li><a href="#" id="btnVerDashboard"><i class="fa-solid fa-house"></i> Dashboard</a></li>
                 <li class="active"><a href="#" id="btnVerEstudiantes"><i class="fa-solid fa-user-graduate"></i> Estudiantes</a></li>
-                <li><a href="#" id="btnVerAulas"><i class="fa-solid fa-chalkboard-user"></i> Aulas</a></li> 
+                <li><a href="#" id="btnVerAulas"><i class="fa-solid fa-chalkboard-user"></i> Aulas</a></li>
                 <li><a href="#" id="btnVerCursos"><i class="fa-solid fa-book"></i> Cursos</a></li>
                 <li><a href="#" id="btnVerMatriculas"><i class="fa-solid fa-file-contract"></i> Matrículas</a></li>
                 <li><a href="#" id="btnVerPagos"><i class="fa-solid fa-money-bill-wave"></i> Pagos</a></li>
                 <li><a href="#" id="btnConfig"><i class="fa-solid fa-gear"></i> Configuración</a></li>
-            </ul>   
+            </ul>
         </nav>
     </aside>
 
@@ -37,8 +36,9 @@
         </header>
 
         <div class="content-body">
-            
-            <div id="seccionEstudiantes" class="modulo-seccion">
+
+            <!-- MÓDULO ESTUDIANTES -->
+            <div id="moduloEstudiantes" class="modulo-seccion" style="display:none;">
                 <div class="card table-card">
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <h2>Estudiantes</h2>
@@ -48,7 +48,19 @@
                         <table class="table">
                             <thead id="cabeceraAlumnos">
                                 <tr>
-                                    <th>ID</th><th>DNI</th><th>Nombres</th><th>Apellidos</th><th>Correo</th><th>Estado</th><th>Acciones</th>
+                                    <th>ID</th>
+                                    <th>DNI</th>
+                                    <th>Nombres</th>
+                                    <th>Apellidos</th>
+                                    <th>F. de Nacimiento</th>
+                                    <th>Edad</th>
+                                    <th>Género</th>
+                                    <th>Direccion</th>
+                                    <th>Celular</th>
+                                    <th>Correo</th>
+                                    <th>Nombre Apoderado</th>
+                                    <th>Celular Apoderado</th>
+                                    <th>Estado</th>
                                 </tr>
                             </thead>
                             <tbody id="tablaAlumnos"></tbody>
@@ -57,7 +69,51 @@
                 </div>
             </div>
 
-            <div id="seccionAulas" class="modulo-seccion" style="display:none;">
+            <!-- MÓDULO DASHBOARD -->
+            <div id="moduloDashboard" class="modulo-seccion">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background:#eff6ff;">
+                            <i class="fas fa-users" style="color:#3b82f6;"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <label>Total alumnos</label>
+                            <h2 id="totalEstudiantes">0</h2>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background:#f0fdf4;">
+                            <i class="fas fa-school" style="color:#22c55e;"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <label>Aulas activas</label>
+                            <h2 id="totalAulas">0</h2>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon" style="background:#fff7ed;">
+                            <i class="fas fa-ticket" style="color:#f97316;"></i>
+                        </div>
+                        <div class="kpi-info">
+                            <label>Vacantes disp.</label>
+                            <h2 id="totalCursos">0</h2>
+                        </div>
+                    </div>
+                </div>
+                <div class="charts-grid mt-4">
+                    <div class="card chart-card">
+                        <div class="card-header"><h2>Alumnos por género</h2></div>
+                        <div class="card-body"><canvas id="graficoGenero"></canvas></div>
+                    </div>
+                    <div class="card chart-card">
+                        <div class="card-header"><h2>Vacantes por nivel educativo</h2></div>
+                        <div class="card-body"><canvas id="graficoNiveles"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MÓDULO AULAS -->
+            <div id="moduloAulas" class="modulo-seccion" style="display:none;">
                 <div class="card table-card">
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <h2>Gestión de Aulas</h2>
@@ -76,7 +132,8 @@
                 </div>
             </div>
 
-            <div id="seccionCursos" class="modulo-seccion" style="display:none;">
+            <!-- MÓDULO CURSOS -->
+            <div id="moduloCursos" class="modulo-seccion" style="display:none;">
                 <div class="card table-card">
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <h2>Listado de Cursos</h2>
@@ -99,9 +156,95 @@
     </main>
 </div>
 
+<!-- ===== MODAL ALUMNO ===== -->
 <div id="modalAlumno" class="modal-overlay" style="display:none;">
-    </div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5 id="tituloModal">Registrar Nuevo Estudiante</h5>
+            <i class="fa-solid fa-xmark" id="cerrarModal" style="cursor:pointer;"></i>
+        </div>
+        <form id="formAlumno">
+            <input type="hidden" id="id_alumno" name="id_alumno">
+            <input type="hidden" id="opcion" name="opcion" value="1">
 
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">DNI</label>
+                    <input type="text" name="dni" id="dni" class="form-control" maxlength="8" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Nombres</label>
+                    <input type="text" name="nombres" id="nombres" class="form-control" required>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Apellidos</label>
+                    <input type="text" name="apellidos" id="apellidos" class="form-control" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Correo Electrónico</label>
+                    <input type="email" name="correo" id="correo" class="form-control" required>
+                </div>
+            </div>
+
+            <!--  CAMPOS NUEVOS -->
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Fecha de Nacimiento</label>
+                    <input type="date" name="fecha_nacimiento" id="fecha_nacimiento" class="form-control" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Edad</label>
+                    <input type="number" name="edad" id="edad" class="form-control" min="1" max="99" required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Género</label>
+                    <select name="genero" id="genero" class="form-select" required>
+                        <option value="M">Masculino</option>
+                        <option value="F">Femenino</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Dirección</label>
+                    <input type="text" name="direccion" id="direccion" class="form-control" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Celular</label>
+                    <input type="text" name="celular" id="celular" class="form-control" maxlength="9" required>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Nombre del Apoderado</label>
+                    <input type="text" name="nombre_apoderado" id="nombre_apoderado" class="form-control" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Celular del Apoderado</label>
+                    <input type="text" name="celular_apoderado" id="celular_apoderado" class="form-control" maxlength="9" required>
+                </div>
+            </div>
+            <!-- FIN CAMPOS NUEVOS -->
+
+            <div class="mb-3">
+                <label class="form-label">Estado</label>
+                <select name="estado" id="estado" class="form-select">
+                    <option value="Activo">Activo</option>
+                    <option value="Inactivo">Inactivo</option>
+                    <option value="En Proceso">En Proceso</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="btnCancelar">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Guardar Estudiante</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ===== MODAL AULA ===== -->
 <div id="modalAula" class="modal-overlay" style="display:none;">
     <div class="modal-content">
         <div class="modal-header">
@@ -111,7 +254,6 @@
         <form id="formAula">
             <input type="hidden" id="id_aula" name="id_aula">
             <input type="hidden" id="opcion_aula" name="opcion" value="1">
-            
             <div class="mb-3">
                 <label class="form-label">Nivel Académico</label>
                 <select name="nivel" id="nivel" class="form-select" required>
@@ -119,29 +261,26 @@
                     <option value="Secundaria">Secundaria</option>
                 </select>
             </div>
-
-            <div class="form-grid-aula">
-                <div class="mb-3">
+            <div class="row">
+                <div class="col-6 mb-3">
                     <label class="form-label">Grado</label>
                     <input type="number" name="grado" id="grado" class="form-control" placeholder="Ej: 1" required>
                 </div>
-                <div class="mb-3">
+                <div class="col-6 mb-3">
                     <label class="form-label">Sección</label>
                     <input type="text" name="seccion" id="seccion" class="form-control" placeholder="Ej: A" maxlength="1" required>
                 </div>
             </div>
-
-            <div class="form-grid-aula">
-                <div class="mb-3">
+            <div class="row">
+                <div class="col-6 mb-3">
                     <label class="form-label">Vacantes Totales</label>
                     <input type="number" name="vacantes_totales" id="vacantes_totales" class="form-control" required>
                 </div>
-                <div class="mb-3">
+                <div class="col-6 mb-3">
                     <label class="form-label">Vacantes Disponibles</label>
                     <input type="number" name="vacantes_disponibles" id="vacantes_disponibles" class="form-control" required>
                 </div>
             </div>
-
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" id="btnCancelarAula">Cancelar</button>
                 <button type="submit" class="btn btn-info text-white">Guardar Aula</button>
@@ -150,6 +289,7 @@
     </div>
 </div>
 
+<!-- ===== MODAL CURSO ===== -->
 <div id="modalCurso" class="modal-overlay" style="display:none;">
     <div class="modal-content">
         <div class="modal-header">
@@ -159,29 +299,24 @@
         <form id="formCurso">
             <input type="hidden" id="id_curso" name="id_curso">
             <input type="hidden" id="opcion_curso" name="opcion" value="1">
-            
             <div class="mb-3">
                 <label class="form-label">Asignar Aula (Grado/Sección)</label>
                 <select name="id_aula" id="id_aula_select" class="form-select" required>
                     <option value="">Cargando aulas...</option>
                 </select>
             </div>
-
             <div class="mb-3">
                 <label class="form-label">Código del Curso</label>
                 <input type="text" name="codigo_curso" id="codigo_curso" class="form-control" placeholder="Ej: MAT101" maxlength="6" required>
             </div>
-
             <div class="mb-3">
                 <label class="form-label">Nombre del Curso</label>
                 <input type="text" name="nom_curso" id="nom_curso" class="form-control" placeholder="Ej: Matemática I" required>
             </div>
-
             <div class="mb-3">
                 <label class="form-label">Créditos</label>
                 <input type="number" name="credito" id="credito" class="form-control" min="1" max="10" required>
             </div>
-
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" id="btnCancelarCurso">Cancelar</button>
                 <button type="submit" class="btn btn-warning text-white">Guardar Curso</button>
@@ -191,6 +326,8 @@
 </div>
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="js/dashboard.js"></script>
 
