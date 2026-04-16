@@ -1,13 +1,12 @@
 $(document).ready(function () {
   $("#loginForm").submit(function (evento) {
-    // Esta funcion evita el parpadeo o recarga de pantalla
     evento.preventDefault();
-    //Capturamos los datos
     let usuario = $("#txtusuario").val();
     let password = $("#txtpassword").val();
 
     $.ajax({
-      url: "php/login.php",
+      // CAMBIO 1: La ruta debe apuntar al archivo que procesa los datos
+      url: "login.php", 
       type: "POST",
       dataType: "json",
       data: {
@@ -15,7 +14,6 @@ $(document).ready(function () {
         pass: password,
       },
       beforeSend: function () {
-        // 1. Mensaje de carga mientras PHP consulta la Base de Datos
         Swal.fire({
           title: "Validando credenciales...",
           html: "Por favor, espere un momento.",
@@ -25,31 +23,33 @@ $(document).ready(function () {
           },
         });
       },
-      success: function (respuesta) {
-        if (respuesta.exito) {
-          // 2. CASO DE ÉXITO: Animación verde
-          Swal.fire({
-            icon: "success",
-            title: "¡Acceso Concedido!",
-            text: "Redirigiendo al sistema...",
-            showConfirmButton: false,
-            timer: 2000, // El popup se cierra solo en 2 segundos
-          }).then(() => {
-            // Esta redirección se ejecuta cuando el timer termina
-            window.location.href = "dashboard.html";
-          });
-        } else {
-          // 3. CASO DE ERROR: Animación roja (Credenciales inválidas)
+success: function (respuesta) {
+// ... dentro de la función success de tu AJAX
+if (respuesta.status === "success") { 
+    Swal.fire({
+        icon: "success",
+        title: "¡Acceso Concedido!",
+        text: "Has iniciado sesión correctamente.",
+        showConfirmButton: false,
+        timer: 2000,
+    }).then(() => {
+        // CORRECCIÓN DE RUTA:
+        // Como ambos archivos están en la raíz, NO uses "php/"
+        window.location.href = "dashboard2.php"; 
+    });
+
+    } else {
           Swal.fire({
             icon: "error",
             title: "Acceso Denegado",
             text: "El usuario o la contraseña son incorrectos.",
-            confirmButtonColor: "#d33", // Color rojo para el botón
+            confirmButtonColor: "#d33",
           });
         }
       },
-      error: function () {
-        // 4. CASO DE ERROR CRÍTICO: Falla en el servidor o ruta
+      error: function (xhr, status, error) {
+        // Tip: Consola para ver qué error exacto da el servidor
+        console.error(xhr.responseText); 
         Swal.fire({
           icon: "error",
           title: "¡Error de conexión!",

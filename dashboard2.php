@@ -1,3 +1,13 @@
+<?php
+session_start();
+// Si la variable de sesión no existe (el usuario no se ha logueado)
+if (!isset($_SESSION['usuario'])) {
+    // Lo mandamos de patitas a la calle (al login)
+    header("Location: login.php");
+    exit();
+}
+?>
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -26,6 +36,12 @@
                 <li><a href="#" id="btnVerMatriculas"><i class="fa-solid fa-file-contract"></i> Matrículas</a></li>
                 <li><a href="#" id="btnVerPagos"><i class="fa-solid fa-money-bill-wave"></i> Pagos</a></li>
                 <li><a href="#" id="btnConfig"><i class="fa-solid fa-gear"></i> Configuración</a></li>
+                <li class="logout-container">
+        <a href="php/logout.php" id="btnCerrarSesion" class="logout-link">
+            <i class="fa-solid fa-right-from-bracket"></i> 
+            <span>Cerrar Sesión</span>
+        </a>
+    </li>
             </ul>
         </nav>
     </aside>
@@ -52,14 +68,10 @@
                                     <th>DNI</th>
                                     <th>Nombres</th>
                                     <th>Apellidos</th>
-                                    <th>F. de Nacimiento</th>
                                     <th>Edad</th>
                                     <th>Género</th>
-                                    <th>Direccion</th>
-                                    <th>Celular</th>
+                                    <th>Dirección</th>
                                     <th>Correo</th>
-                                    <th>Nombre Apoderado</th>
-                                    <th>Celular Apoderado</th>
                                     <th>Estado</th>
                                 </tr>
                             </thead>
@@ -131,6 +143,50 @@
                     </div>
                 </div>
             </div>
+        
+            <!-- MÓDULO MATRÍCULA -->
+<div id="moduloMatriculas" class="modulo-seccion" style="display:none;">
+    <div class="card table-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2>Matrículas</h2>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row mb-3">
+                <div class="col-md-5">
+                    <label>Alumno</label>
+                    <select id="selectAlumno" class="form-select"></select>
+                </div>
+
+                <div class="col-md-5">
+                    <label>Curso</label>
+                    <select id="selectCurso" class="form-select"></select>
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button class="btn btn-success w-100" id="btnMatricular">
+                        <i class="fa fa-save"></i> Matricular
+                    </button>
+                </div>
+            </div>
+
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Alumno</th>
+                        <th>Curso</th>
+                        <th>Fecha</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaMatriculas"></tbody>
+            </table>
+
+        </div>
+    </div>
+</div>
 
             <!-- MÓDULO CURSOS -->
             <div id="moduloCursos" class="modulo-seccion" style="display:none;">
@@ -151,7 +207,81 @@
                     </div>
                 </div>
             </div>
+        
+        <div id="moduloConfiguracion" class="modulo-seccion" style="display:none;">
+    <div class="container-fluid py-4">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="fw-bold"><i class="fa-solid fa-gears me-2 text-primary"></i>Configuración del Sistema</h2>
+                <p class="text-muted">Administra tu cuenta y los parámetros generales de la institución.</p>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-5 mb-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0 text-primary fw-bold"><i class="fa-solid fa-user-shield me-2"></i>Mi Cuenta</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="formMiCuenta">
+                            <input type="hidden" name="opcion" value="10"> <div class="mb-3">
+                                <label class="form-label fw-bold small text-uppercase">Usuario</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fa fa-user"></i></span>
+                                    <input type="text" class="form-control bg-light" value="admin" readonly>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small text-uppercase">Nueva Contraseña</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa fa-lock"></i></span>
+                                    <input type="password" name="new_pass" id="new_pass" class="form-control" placeholder="Dejar en blanco para no cambiar">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 mt-2">
+                                <i class="fa-solid fa-rotate me-2"></i>Actualizar Contraseña
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
 
+            <div class="col-md-7 mb-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3">
+                        <h5 class="mb-0 text-success fw-bold"><i class="fa-solid fa-school me-2"></i>Datos Institucionales</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="formParametros">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold small text-uppercase">Año Académico</label>
+                                    <input type="number" class="form-control" value="2026">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-bold small text-uppercase">Estado Sistema</label>
+                                    <select class="form-select">
+                                        <option value="1">Matrículas Abiertas</option>
+                                        <option value="0">Cerrado / Mantenimiento</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold small text-uppercase">Nombre de la Institución</label>
+                                <input type="text" class="form-control" value="Institución Educativa SENATI">
+                            </div>
+                            <button type="button" class="btn btn-success" onclick="Swal.fire('Guardado', 'Parámetros actualizados', 'success')">
+                                <i class="fa-solid fa-floppy-disk me-2"></i>Guardar Ajustes
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+            
         </div>
     </main>
 </div>
@@ -201,8 +331,8 @@
                 <div class="col-md-4 mb-3">
                     <label class="form-label">Género</label>
                     <select name="genero" id="genero" class="form-select" required>
-                        <option value="M">Masculino</option>
-                        <option value="F">Femenino</option>
+                        <option value="Masculino">Masculino</option>
+                        <option value="Femenino">Femenino</option>
                     </select>
                 </div>
             </div>
@@ -324,7 +454,59 @@
         </form>
     </div>
 </div>
+<!-- ===== MODAL PAGO===== -->
+<div id="seccionPagos" class="modulo-seccion" style="display:none;">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3>Gestión de Pagos</h3>
+            <button class="btn btn-primary" onclick="abrirModalPago()">+ Registrar Pago</button>
+        </div>
+        <div class="card-body">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Alumno</th>
+                        <th>Monto</th>
+                        <th>Concepto</th>
+                        <th>Método</th>
+                        <th>Fecha</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaPagos"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
 
+<div id="modalPago" class="modal-personalizado" style="display:none;">
+    <div class="modal-contenido">
+        <h4>Registrar Nuevo Pago</h4>
+        <form id="formPago">
+            <label>Seleccionar Alumno:</label>
+            <select name="id_alumno" id="selectAlumnoPago" class="form-control" required></select>
+            
+            <label>Monto (S/):</label>
+            <input type="number" name="monto" step="0.01" class="form-control" required>
+            
+            <label>Concepto:</label>
+            <input type="text" name="concepto" placeholder="Ej: Pensión Abril" class="form-control" required>
+            
+            <label>Método de Pago:</label>
+            <select name="metodo_pago" class="form-control">
+                <option value="Efectivo">Efectivo</option>
+                <option value="Tarjeta">Tarjeta</option>
+                <option value="Transferencia">Transferencia</option>
+            </select>
+            
+            <div class="mt-3">
+                <button type="submit" class="btn btn-success">Guardar Pago</button>
+                <button type="button" class="btn btn-secondary" onclick="cerrarModalPago()">Cancelar</button>
+            </div>
+        </form>
+    </div>
+</div>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

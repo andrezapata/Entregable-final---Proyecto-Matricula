@@ -1,51 +1,77 @@
 <?php
 header('Content-Type: application/json');
+session_start();
+
+// Si no hay sesión, bloquear acceso
+if (!isset($_SESSION['usuario'])) {
+    echo json_encode(["exito" => false, "mensaje" => "No autorizado"]);
+    exit;
+}
+
+// 1. Configuración de la base de datos (Ajusta si es necesario)
 $host = 'localhost';
-$db = 'MATRICULA';
+$db   = 'MATRICULA'; // Asegúrate que este sea el nombre de tu BD
 $user = 'root';
 $pass = '';
 $port = '3306';
+
 try {
-$pdo = new PDO("mysql:host=$host;dbname=$db;charset=utf8", $user,
-$pass);
-$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-$respuesta = [];
+    // 2. Conexión PDO
+    $pdo = new PDO("mysql:host=$host;port=$port;dbname=$db;charset=utf8", $user, $pass);
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-// 1. OBTENER KPIs BÁSICOS
-// Total de Alumnos
-$stmt = $pdo->query("SELECT COUNT(*) AS total FROM ALUMNO");
-$respuesta['kpis']['totalAlumnos'] = $stmt->fetchColumn();
+    // --- A. CÁLCULO DE KPIS (TARJETAS SUPERIORES) ---
 
-// Total de Aulas y Vacantes Disponibles
-$stmt = $pdo->query("SELECT COUNT(*) AS totalAulas,
-SUM(VACANTES_DISPONIBLES) AS vacantesDisp FROM AULA");
-$row = $stmt->fetch(PDO::FETCH_ASSOC);
-$respuesta['kpis']['totalAulas'] = $row['totalAulas'] ?? 0;
-$respuesta['kpis']['vacantesDisp'] = $row['vacantesDisp'] ?? 0;
+    // Total de Alumnos matriculados
+    $sqlAlumnos = "SELECT COUNT(*) as total FROM ALUMNO";
+    $kpiAlumnos = $pdo->query($sqlAlumnos)->fetch(PDO::FETCH_ASSOC);
 
-// 2. DATOS PARA EL GRÁFICO 1: Alumnos por Género (Gráfico Circular/Pie)
-$stmt = $pdo->query("
-    SELECT 
-        CASE GENERO 
-            WHEN 'M' THEN 'Masculino' 
-            WHEN 'F' THEN 'Femenino' 
-            ELSE 'Otro' 
-        END AS GENERO,
-        COUNT(*) AS cantidad 
-    FROM ALUMNO 
-    GROUP BY GENERO
-");
-$generos = $stmt->fetchAll(PDO::FETCH_ASSOC);
-$respuesta['graficos']['genero'] = $generos;
+    // Total de Aulas registradas
+    $sqlAulas = "SELECT COUNT(*) as total FROM AULA";
+    $kpiAulas = $pdo->query($sqlAulas)->fetch(PDO::FETCH_ASSOC);
 
-// 3. DATOS PARA EL GRÁFICO 2: Vacantes Totales vs Disponibles por Nivel (Gráfico de Barras)
-$stmt = $pdo->query("SELECT NIVEL, SUM(VACANTES_TOTALES) AS totales,
-SUM(VACANTES_DISPONIBLES) AS disponibles FROM AULA GROUP BY NIVEL");
-$niveles = $stmt->fetchAll(PDO::FETCH_ASSOC);
-$respuesta['graficos']['niveles'] = $niveles;
+    // Suma total de Vacantes Disponibles de TODAS las aulas
+    $sqlVacantes = "SELECT SUM(VACANTES_DISPONIBLES) as total FROM AULA";
+    $kpiVacantes = $pdo->query($sqlVacantes)->fetch(PDO::FETCH_ASSOC);
 
-echo json_encode(["exito" => true, "datos" => $respuesta]);
+    // --- B. DATOS PARA GRAFICO DE GÉNERO (DOUGHNUT) ---
+    // Agrupa y cuenta alumnos por género ('M', 'F', etc.)
+    $sqlGenero = "SELECT GENERO, COUNT(*) as cantidad FROM ALUMNO GROUP BY GENERO";
+    $datosGenero = $pdo->query($sqlGenero)->fetchAll(PDO::FETCH_ASSOC);
+
+    // --- C. DATOS PARA GRAFICO DE NIVELES (BAR) ---
+    // Obtiene total de vacantes y disponibles agrupado por Nivel (Primaria, Secundaria)
+    $sqlNiveles = "SELECT 
+                        NIVEL, 
+                        SUM(VACANTES_TOTALES) as totales, 
+                        SUM(VACANTES_DISPONIBLES) as disponibles 
+                    FROM AULA 
+                    GROUP BY NIVEL";
+    $datosNiveles = $pdo->query($sqlNiveles)->fetchAll(PDO::FETCH_ASSOC);
+
+    // 3. Estructurar y enviar respuesta JSON
+    $respuesta = [
+        "exito" => true,
+        "datos" => [
+            "kpis" => [
+                "totalAlumnos" => $kpiAlumnos['total'] ?? 0,
+                "totalAulas"   => $kpiAulas['total'] ?? 0,
+                "vacantesDisp" => $kpiVacantes['total'] ?? 0
+            ],
+            "graficos" => [
+                "genero"  => $datosGenero, // Array con [{GENERO: 'M', cantidad: 10}, ...]
+                "niveles" => $datosNiveles // Array con [{NIVEL: 'Primaria', totales: 50, disponibles: 20}, ...]
+            ]
+        ]
+    ];
+
+    echo json_encode($respuesta);
+
 } catch (PDOException $e) {
-
-echo json_encode(["exito" => false, "mensaje" => "Error BD: " . $e->getMessage()]);
+    // Si hay error en la BD, enviamos el mensaje
+    echo json_encode([
+        "exito" => false,
+        "mensaje" => "Error de conexión o consulta: " . $e->getMessage()
+    ]);
 }
+?>

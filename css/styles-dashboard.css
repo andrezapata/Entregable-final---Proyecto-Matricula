@@ -432,3 +432,23 @@ i {
     max-width: 100%;
     max-height: 310px;
 }
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 100px); /* Ajusta según el tamaño de tu logo */
+}
+
+/* El truco del margen automático lo manda al fondo */
+.logout-container {
+    margin-top: auto; 
+    padding: 15px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.logout-link {
+    color: #ff5555 !important; /* Color rojo para resaltar */
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
